@@ -204,6 +204,30 @@ export type HistoryListOptions = {
   favoritesOnly?: boolean
 }
 
+export type CodexBridgeChangeEvent = {
+  type: 'settings' | 'conversation' | 'history' | 'generation' | 'reference' | 'prompt'
+  conversationId?: string
+  runId?: string
+  historyIds?: string[]
+  referenceImageIds?: string[]
+  createdAt: string
+}
+
+export type CodexGenerateImageInput = Partial<Omit<GenerateImageInput, 'conversationId' | 'prompt' | 'referenceImageIds'>> & {
+  prompt: string
+  conversationId?: string
+  title?: string
+  referenceImageIds?: string[]
+  referenceHistoryIds?: string[]
+  referenceImagePaths?: string[]
+  useConversationReferences?: boolean
+  clearReferences?: boolean
+}
+
+export type CodexReeditImageInput = Partial<Omit<CodexGenerateImageInput, 'referenceImageIds' | 'referenceHistoryIds' | 'referenceImagePaths'>> & {
+  prompt?: string
+}
+
 export type PixAIAPI = {
   settings: {
     get: () => Promise<ProviderSettings>
@@ -242,5 +266,10 @@ export type PixAIAPI = {
   }
   shell: {
     openPath: (filePath: string) => Promise<string>
+    openUserGuide: () => Promise<string>
+    showUserGuide: () => Promise<string>
+  }
+  codex: {
+    onChanged: (listener: (event: CodexBridgeChangeEvent) => void) => () => void
   }
 }

@@ -1,5 +1,7 @@
 # PixAI
 
+> 本项目基于 [fengxinzi-mulan/PixAI](https://github.com/fengxinzi-mulan/PixAI) 二次开发，保留原项目许可证与版权声明。本版本增加了 Codex Bridge，用于支持 Codex 直接操控 PixAI 进行文生图、图生图、图片管理和重新编辑等操作。
+
 PixAI 是一个桌面图片生成工作台，支持 Windows 和 macOS，使用 Electron、React 和 TypeScript 构建，支持接入 OpenAI-compatible 图片生成接口。
 
 它面向本地化的 AI 绘画工作流：在多会话中管理提示词、参考图和生成参数，将生成结果保存到本地 SQLite 历史库，并提供图库检索、预览、收藏、复制、下载和参数回填。
@@ -87,6 +89,8 @@ pnpm test     # 运行单元测试
 pnpm build    # TypeScript 检查并构建主进程、preload 和 renderer
 pnpm preview  # 预览已构建应用
 pnpm dist     # 构建当前平台安装包
+pnpm release:win # 构建 Windows x64 安装包
+pnpm codex    # 调用本机 Codex Bridge 命令行工具
 ```
 
 安装包输出到：
@@ -110,6 +114,21 @@ PixAI-1.1.2-mac-arm64.dmg
 PixAI-1.1.2-mac-x64.zip
 PixAI-1.1.2-mac-arm64.zip
 ```
+
+## Codex Bridge
+
+PixAI 内置本机 Codex Bridge。启动应用后，Codex 或其他本机自动化工具可以通过 `127.0.0.1:43117` 调用 PixAI，完成文生图、图生图、重新编辑、历史图片管理、导出图片、提示词辅助等操作。
+
+常用命令示例：
+
+```powershell
+pnpm codex health
+pnpm codex generate --prompt "生成一张现代中文信息图" --ratio 16:9 --size 3840x2160 --quality high
+pnpm codex history --limit 10
+pnpm codex reedit --id <图片ID> --prompt "保持构图，改成更正式的报告风格"
+```
+
+安装版会把教程和命令行工具一起打包到应用资源目录中。完整说明见 [Codex 使用教程](docs/Codex使用教程.md) 和 [Codex Bridge API](docs/codex-bridge.md)。
 
 ## 发布 Releases
 
@@ -211,6 +230,10 @@ pnpm build
 
 - [设计方案](docs/设计方案.md)
 - [实现总结](docs/实现总结.md)
+- [Codex 使用教程](docs/Codex使用教程.md)
+- [Codex Bridge API](docs/codex-bridge.md)
+- [Windows 安装版说明](docs/Windows安装版说明.md)
+- [Release 清单](docs/Release清单.md)
 
 ## 贡献
 

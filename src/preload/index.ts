@@ -1,5 +1,6 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type {
+  CodexBridgeChangeEvent,
   ConversationCreateInput,
   ConversationUpdate,
   GenerateImageInput,
@@ -51,7 +52,16 @@ const api: PixAIAPI = {
     url: (id: string) => `pixai-image://reference/${encodeURIComponent(id)}`
   },
   shell: {
-    openPath: (filePath: string) => ipcRenderer.invoke('shell:open-path', filePath)
+    openPath: (filePath: string) => ipcRenderer.invoke('shell:open-path', filePath),
+    openUserGuide: () => ipcRenderer.invoke('shell:open-user-guide'),
+    showUserGuide: () => ipcRenderer.invoke('shell:show-user-guide')
+  },
+  codex: {
+    onChanged: (listener: (event: CodexBridgeChangeEvent) => void) => {
+      const handler = (_event: IpcRendererEvent, change: CodexBridgeChangeEvent) => listener(change)
+      ipcRenderer.on('codex:changed', handler)
+      return () => ipcRenderer.removeListener('codex:changed', handler)
+    }
   }
 }
 

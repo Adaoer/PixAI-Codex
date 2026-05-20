@@ -12,7 +12,9 @@
     "build": "tsc --noEmit && electron-vite build",
     "preview": "electron-vite preview",
     "test": "vitest run",
-    "dist": "pnpm build && electron-builder",
+    "codex": "node scripts/pixai-codex.mjs",
+    "release:win": "npm run build && electron-builder --win --x64",
+    "dist": "npm run build && electron-builder",
     "postinstall": "electron-builder install-app-deps"
   },
   "dependencies": {
@@ -48,6 +50,17 @@
     ],
     "extraResources": [
       {
+        "from": "docs",
+        "to": "docs",
+        "filter": [
+          "**/*.md"
+        ]
+      },
+      {
+        "from": "scripts/pixai-codex.mjs",
+        "to": "tools/pixai-codex.mjs"
+      },
+      {
         "from": "src/renderer/src/assets/icon.ico",
         "to": "icon.ico"
       },
@@ -62,12 +75,12 @@
     "win": {
       "icon": "src/renderer/src/assets/icon.ico",
       "artifactName": "${productName} Setup ${version}-${arch}.${ext}",
+      "signAndEditExecutable": false,
       "target": [
         {
           "target": "nsis",
           "arch": [
-            "x64",
-            "ia32"
+            "x64"
           ]
         }
       ]

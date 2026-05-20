@@ -29,6 +29,10 @@ function App(): JSX.Element {
     void load()
   }, [load])
 
+  useEffect(() => window.pixai.codex.onChanged(() => {
+    void load()
+  }), [load])
+
   return (
     <div className={darkMode ? 'app-root dark' : 'app-root'}>
       <div className="shell">

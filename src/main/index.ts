@@ -12,6 +12,7 @@ import type {
 } from '@shared/types'
 import { AppDatabase } from './database'
 import { copySelectedHistoryImages } from './batch-download'
+import { CodexBridgeServer } from './codex-bridge'
 import { prepareDataDir } from './data-path'
 import { ImageService } from './image-service'
 import { PromptService } from './prompt-service'
@@ -34,6 +35,7 @@ let database: AppDatabase
 let settings: SettingsStore
 let imageService: ImageService
 let promptService: PromptService
+let codexBridge: CodexBridgeServer | null = null
 
 function getDataDir(): string {
   return prepareDataDir({
@@ -54,6 +56,12 @@ function createWindow(): void {
   } else {
     void mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
+}
+
+function getBundledDocumentPath(fileName: string): string {
+  return app.isPackaged
+    ? join(process.resourcesPath, 'docs', fileName)
+    : join(process.cwd(), 'docs', fileName)
 }
 
 function registerImageProtocol(): void {
@@ -143,6 +151,8 @@ function registerIpc(): void {
     database.reorderConversationReferences(conversationId, referenceImageIds))
   ipcMain.handle('reference:url', (_event, id: string) => `pixai-image://reference/${encodeURIComponent(id)}`)
   ipcMain.handle('shell:open-path', (_event, filePath: string) => shell.openPath(filePath))
+  ipcMain.handle('shell:open-user-guide', () => shell.openPath(getBundledDocumentPath('Codex使用教程.md')))
+  ipcMain.handle('shell:show-user-guide', () => shell.showItemInFolder(getBundledDocumentPath('Codex使用教程.md')))
 }
 
 app.whenReady().then(() => {
@@ -153,8 +163,15 @@ app.whenReady().then(() => {
   settings = new SettingsStore(join(dataDir, 'settings.json'))
   imageService = new ImageService(database, settings)
   promptService = new PromptService(settings)
+  codexBridge = new CodexBridgeServer({
+    database,
+    settings,
+    imageService,
+    promptService
+  })
   registerImageProtocol()
   registerIpc()
+  codexBridge.start()
   createWindow()
 
   app.on('activate', () => {
@@ -167,5 +184,6 @@ app.on('window-all-closed', () => {
 })
 
 app.on('before-quit', () => {
+  codexBridge?.close()
   database?.close()
 })

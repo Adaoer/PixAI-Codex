@@ -1,11 +1,15 @@
 import type { JSX } from 'react'
-import { BookOpen, Image as ImageIcon, PanelRightClose, PanelRightOpen, PencilLine, Plus } from 'lucide-react'
+import { BookOpen, FileQuestion, Image as ImageIcon, PanelRightClose, PanelRightOpen, PencilLine, Plus } from 'lucide-react'
 import { useAppStore } from '@renderer/store/app-store'
 import logoUrl from '@renderer/assets/icon.png'
 
 export function Topbar(): JSX.Element {
-  const { settings, settingsVisible, view, setView, toggleSettings, createConversation } = useAppStore()
+  const { settings, settingsVisible, view, setView, toggleSettings, createConversation, notify } = useAppStore()
   const endpoint = `${settings?.baseURL || 'https://api.openai.com'}/v1/images/generations`
+  const openUserGuide = async () => {
+    const result = await window.pixai.shell.openUserGuide()
+    if (result) notify(`打开教程失败：${result}`)
+  }
 
   return (
     <header className="topbar">
@@ -38,6 +42,10 @@ export function Topbar(): JSX.Element {
         <button className={view === 'prompts' ? 'active-soft' : ''} onClick={() => setView('prompts')}>
           <BookOpen size={16} />
           提示词库
+        </button>
+        <button onClick={() => void openUserGuide()} title="打开 Codex 使用教程">
+          <FileQuestion size={16} />
+          教程
         </button>
         <button className="primary" onClick={() => void createConversation()}>
           <Plus size={16} />

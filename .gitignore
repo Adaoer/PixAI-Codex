@@ -2,8 +2,14 @@ node_modules/
 out/
 dist/
 .vite/
+coverage/
 data/
 *.log
 *.tsbuildinfo
 .env
 .env.*
+.DS_Store
+Thumbs.db
+*.sqlite
+*.sqlite-*
+*.db
